@@ -10,7 +10,7 @@ function isoDate(d) {
   return d.toISOString().slice(0, 10);
 }
 
-export default function DebtScreen() {
+export default function DebtScreen({ onEditTransaction }) {
   const t = useTranslation();
   const {
     transactions, members, defaultCurrency, dashboardDisplayCurrency,
@@ -350,6 +350,24 @@ export default function DebtScreen() {
                   : t("debt_transfer_delete_confirm");
                 if (confirm(msg)) removeDebtTransfer(item.id);
               } : null}
+              // Seules les lignes ADOSSÉES À UNE TRANSACTION s'ouvrent :
+              // dépenses partagées et remboursements. Un virement ou un
+              // règlement est une écriture manuelle du document couple, il n'y
+              // a rien derrière lui à montrer — d'où sa corbeille, et pas de
+              // chevron.
+              //
+              // On relit la transaction dans le CONTEXTE plutôt que de passer
+              // `item` : l'élément d'activité est une copie de la transaction
+              // enrichie de champs de calcul (part, noms, nature), qui n'ont
+              // rien à faire dans un formulaire d'édition.
+              onOpen={
+                onEditTransaction && (item.kind === "expense" || item.kind === "refund")
+                  ? () => {
+                      const tx = transactions.find((x) => x.id === item.id);
+                      if (tx) onEditTransaction(tx);
+                    }
+                  : null
+              }
             />
           ))
         )}
@@ -470,7 +488,22 @@ export default function DebtScreen() {
 // solde le compte — et n'en diffère que par sa couleur, son icône et son
 // libellé. D'où un seul bloc paramétré : deux blocs jumeaux auraient divergé à
 // la première retouche.
-function ActivityRow({ item, last, t, locale, onDelete }) {
+function ActivityRow({ item, last, t, locale, onDelete, onOpen }) {
+  // Le chevron EST l'affordance : la liste est hétérogène (deux natures de
+  // lignes n'ont aucune transaction derrière elles), donc sans marque visible
+  // l'écran répondrait à certains appuis et pas aux autres — ce qui se lit
+  // comme une panne plutôt que comme une règle. Il se range dans la MÊME
+  // colonne que la corbeille des virements, pour n'avoir qu'un seul bord
+  // d'actions.
+  const openChevron = onOpen ? (
+    <i
+      className="ti ti-chevron-right"
+      aria-hidden="true"
+      style={{ fontSize: 16, color: "var(--ink-4)", flexShrink: 0 }}
+    />
+  ) : null;
+  const openProps = onOpen ? { onClick: onOpen, style: { cursor: "pointer" } } : null;
+
   // Un REMBOURSEMENT partage la mise en page du virement : c'est un mouvement
   // d'argent entre les deux membres, pas une dépense partagée. Il en diffère
   // par son signe — il DÉFAIT une part au lieu de l'ajouter — d'où le « − »
@@ -489,6 +522,7 @@ function ActivityRow({ item, last, t, locale, onDelete }) {
         : (item.note || t("debt_transfer_row_label"));
     return (
       <div
+        onClick={openProps?.onClick}
         style={{
           display: "flex",
           alignItems: "center",
@@ -496,6 +530,7 @@ function ActivityRow({ item, last, t, locale, onDelete }) {
           padding: "12px 14px",
           borderBottom: last ? "none" : "0.5px solid var(--rule)",
           background: `color-mix(in srgb, ${hueLight} 55%, transparent)`,
+          ...openProps?.style,
         }}
       >
         <span
@@ -520,9 +555,14 @@ function ActivityRow({ item, last, t, locale, onDelete }) {
         <p style={{ fontSize: 13, fontWeight: 500, color: refund ? "var(--good)" : "var(--sky)" }}>
           {refund ? "−" : "+"}{Math.round(item.share).toLocaleString(locale)}
         </p>
+        {openChevron}
         {onDelete && (
           <button
-            onClick={onDelete}
+            // La corbeille ne doit jamais ouvrir la ligne au passage. Aucune
+            // ligne ne porte aujourd'hui les deux (une écriture manuelle n'a
+            // pas de transaction derrière elle), mais la garde coûte un mot et
+            // survit au jour où ce ne sera plus vrai.
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
             aria-label={t("debt_transfer_delete_confirm")}
             style={{ background: "none", border: "none", color: "var(--ink-3)", fontSize: 14, padding: 4, flexShrink: 0 }}
           >
@@ -534,12 +574,14 @@ function ActivityRow({ item, last, t, locale, onDelete }) {
   }
   return (
     <div
+      onClick={openProps?.onClick}
       style={{
         display: "flex",
         alignItems: "center",
         gap: 10,
         padding: "12px 14px",
         borderBottom: last ? "none" : "0.5px solid var(--rule)",
+        ...openProps?.style,
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -551,6 +593,7 @@ function ActivityRow({ item, last, t, locale, onDelete }) {
       <p style={{ fontSize: 13, fontWeight: 500, color: "var(--sky)" }}>
         +{Math.round(item.share).toLocaleString(locale)}
       </p>
+      {openChevron}
     </div>
   );
 }

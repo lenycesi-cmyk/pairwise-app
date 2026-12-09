@@ -506,7 +506,10 @@ function AppContent() {
         )}
         {showDebt && (
           <ModalWrapper onClose={() => setShowDebt(false)} title={<TranslatedTitle k="debt_title" />}>
-            <DebtScreen />
+            {/* Pas de `returnTo` : l'écran des dettes n'est PAS démonté. Le
+                formulaire (.tx-modal, z-index supérieur) le recouvre, puis
+                disparaît en le laissant à sa position et à sa période. */}
+            <DebtScreen onEditTransaction={openEdit} />
           </ModalWrapper>
         )}
         {showTransactions && (

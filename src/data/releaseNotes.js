@@ -14,6 +14,17 @@
 
 export const RELEASE_NOTES = [
   {
+    version: "2026.12.09",
+    date: "2026-12-09",
+    items: [
+      {
+        icon: "\ud83d\udc46",
+        fr: { title: "Ouvrir une d\u00e9pense depuis le suivi des dettes", body: "Dans \u00ab Qui doit quoi \u00bb, les d\u00e9penses partag\u00e9es et les remboursements portent d\u00e9sormais un chevron : touchez la ligne pour ouvrir la transaction, la corriger, puis revenir \u2014 l'\u00e9cran des dettes vous attend o\u00f9 vous l'aviez laiss\u00e9, m\u00eame p\u00e9riode comprise. Les virements et les r\u00e8glements n'en ont pas : ce sont des \u00e9critures saisies \u00e0 la main, sans transaction derri\u00e8re elles, et ils gardent leur corbeille." },
+        en: { title: "Open an expense from the debt tracker", body: "In \u201cWho owes what\u201d, shared expenses and refunds now carry a chevron: tap the row to open the transaction, fix it, then come back \u2014 the debt screen is waiting where you left it, period and all. Transfers and settlements have no chevron: they are hand-entered records with no transaction behind them, and they keep their bin icon." },
+      },
+    ],
+  },
+  {
     version: "2026.11.19",
     date: "2026-11-19",
     items: [
