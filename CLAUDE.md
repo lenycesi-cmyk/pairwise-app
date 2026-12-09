@@ -75,7 +75,15 @@ Still untested: `useBudgetProgress` and the other hooks (they need a React rende
 
 ### Pull requests
 
-After completing any code task on this repo, always open a pull request to `main` when done — don't ask first. Once opened, merge it automatically (no need to ask) as long as it's a normal code change with no failing checks or unresolved review comments. Always subscribe to the PR's activity afterward so CI failures and review comments get handled automatically.
+After completing any code task on this repo, always open a pull request to `main` when done — don't ask first. Once opened, merge it automatically (no need to ask) as long as it's a normal code change with no failing checks or unresolved review comments.
+
+**S'abonner à l'activité de la PR UNIQUEMENT si elle reste ouverte** — revue attendue, vérification
+en cours, fusion refusée. Une PR fusionnée dans la foulée n'a rien à surveiller : ce dépôt n'exécute
+aucune vérification sur les PR (`deploy.yml` se déclenche sur `main`, après la fusion), donc la
+fenêtre entre l'ouverture et la fusion est nulle. L'abonnement ne produisait qu'une notification de
+confirmation, à laquelle il fallait répondre en se désabonnant — trois lots d'affilée, pour rien. La
+règle disait « toujours » parce qu'elle avait été écrite en pensant à un dépôt où la PR attend ; ici
+elle n'attend pas.
 
 **Toute PR qui corrige un bug ou apporte une nouveauté notable ajoute AUSSI une entrée dans
 [data/releaseNotes.js](src/data/releaseNotes.js), dans le même lot.** Pas de note pour un refactor, une
